@@ -4,7 +4,7 @@
 
 A VR game where you're the monster. Run on your hands, rip arms off, eat them, and throw a building at whoever's left.
 
-**[Download the game](../../releases)**
+**[Download the game](../../releases)** or [see the website](https://2-braincellzdude.github.io/kaiju-karnage/)
 
 > Still being made, so expect bugs. It's very bloody, but you can turn the gore down or off in the settings.
 
