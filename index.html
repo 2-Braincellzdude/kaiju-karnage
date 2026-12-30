@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kaiju Karnage: a VR monster fighting game</title>
+<meta name="description" content="Be a giant monster in VR. Run on your hands, rip arms off, throw buildings and survive 30 disasters.">
+<meta property="og:title" content="Kaiju Karnage">
+<meta property="og:description" content="Be a giant monster in VR. Run on your hands, rip arms off and throw buildings.">
+<meta property="og:image" content="images/banner.jpg">
+<link rel="icon" href="images/butcherhorn.webp">
+<style>
+@font-face{font-family:Oswald;font-weight:500;src:url(fonts/oswald-latin-500-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Oswald;font-weight:700;src:url(fonts/oswald-latin-700-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Barlow;font-weight:400;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Barlow;font-weight:600;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2");font-display:swap}
+:root{--smoke:#2f262c;--dusk:#8c5c50;--fire:#d08a5c;--bone:#f0e6d8;--ash:#b3a797;--sea:#1d3a43;--soil:#29211d}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:1rem}
+body{margin:0;background:var(--smoke);color:var(--bone);font:400 1.125rem/1.55 Barlow,sans-serif}
+h1,h2,h3{font-family:Oswald,Impact,sans-serif;font-weight:700;line-height:1;margin:0;text-wrap:balance}
+h2{font-size:clamp(2.4rem,6vw,4.75rem);letter-spacing:-.015em}
+p{margin:0;max-width:62ch}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit;text-underline-offset:.2em}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+.in{width:min(76rem,100% - 2.5rem);margin-inline:auto}
+section{padding-block:clamp(4rem,10vw,8rem)}
+.go{display:inline-block;padding:.85rem 1.6rem 1rem;background:var(--bone);color:var(--soil);border:0;font:500 1.35rem/1.1 Oswald,sans-serif;text-decoration:none;clip-path:polygon(0 8%,99% 0,100% 90%,1.5% 100%)}
+.go:hover{background:#fff}
+.go:focus-visible{outline-offset:-7px}
+
+.hero{position:relative;overflow:hidden;min-height:min(100svh,60rem);padding:0;display:grid;background:linear-gradient(#3c3038,#8c5c50 55%,#d08a5c 88%,#e0a878)}
+.hero .city{position:absolute;inset:auto 0 0;width:100%;height:62%;object-fit:cover;object-position:50% 0;opacity:.55;filter:brightness(.55)}
+.hero::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,var(--smoke) 96%)}
+.hero h1{position:absolute;z-index:1;top:clamp(1.5rem,5vh,3.5rem);left:max(1.25rem,50% - 38rem);font-size:min(25vw,48svh,24rem);line-height:.86;letter-spacing:-.03em;color:var(--bone)}
+.hero h1 span{display:block;font-size:.485em;letter-spacing:.005em;margin-top:.06em;color:#c9281f}
+.hero .beast{position:absolute;z-index:2;right:max(-3rem,50% - 46rem);bottom:-9%;width:min(112svh,60vw,66rem);max-width:none}
+.hero .say{position:relative;z-index:3;align-self:end;padding-bottom:clamp(2rem,6vh,4rem)}
+.hero .say p{font-size:1.3rem;line-height:1.4;max-width:23ch;margin-bottom:1.4rem;font-weight:600;text-shadow:0 1px 14px var(--smoke)}
+
+#roster{background:color-mix(in oklab,var(--b,#7a1f2b) 58%,#1d1719);transition:background-color .35s}
+#card{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:clamp(1rem,4vw,4rem);margin-top:1rem}
+#card>img{width:100%;max-height:38rem;object-fit:contain}
+#card h3{font-size:clamp(2.8rem,6.6vw,5.4rem);letter-spacing:-.02em;color:color-mix(in oklab,var(--a,#fff) 72%,#fff)}
+#card .perk{font-size:1.3rem;font-weight:600;margin:.8rem 0 .2rem}
+dl.stats{display:grid;grid-template-columns:auto 1fr;gap:.65rem 1.2rem;align-items:center;margin:1.8rem 0 0}
+dl.stats dd{margin:0;height:.9rem;background:repeating-linear-gradient(90deg,#0000 0 calc(10% - 4px),#0006 0 10%),linear-gradient(90deg,var(--bone) var(--v),#0005 var(--v))}
+.tabs{display:grid;grid-template-columns:repeat(8,1fr);gap:.4rem;margin-top:2rem}
+.tabs button{background:#0003;border:0;border-bottom:4px solid #0000;padding:.4rem .2rem .6rem;font-weight:600;font-size:.98rem}
+.tabs button:hover{background:#0006}
+.tabs [aria-selected=true]{background:#0007;border-color:var(--a)}
+
+#fight{background:var(--ash);color:var(--soil)}
+.moves{columns:2;column-gap:clamp(2rem,6vw,6rem);margin:2.5rem 0 0;padding:0}
+.moves div{break-inside:avoid;padding-bottom:1.5rem}
+.moves dt{font:700 1.9rem/1.1 Oswald,sans-serif}
+.moves dd{margin:.25rem 0 0;max-width:44ch}
+.modes{border-collapse:collapse;width:100%;margin-top:2rem}
+.modes th,.modes td{text-align:left;vertical-align:baseline;padding:.8rem 0;border-top:2px solid #29211d55}
+.modes th{font:700 1.5rem/1.1 Oswald,sans-serif;width:11rem;padding-right:1rem}
+#fight h2+p{margin-top:1rem}.gap{margin-top:clamp(3rem,7vw,5rem)}
+
+#storm{background:linear-gradient(#4c5a5e,var(--sea) 60%,#122930)}
+.omen{margin-top:2.5rem;min-height:17rem;display:grid;align-content:start;gap:1rem}
+.omen q{font:500 clamp(2rem,5.4vw,4rem)/1.08 Oswald,sans-serif;quotes:none;text-wrap:balance;max-width:20ch}
+.omen strong{font:700 1.9rem/1.1 Oswald,sans-serif;display:block;margin-bottom:.3rem;color:#ffc08f}
+details{margin-top:2.5rem;border-top:2px solid #fff3;padding-top:1rem}
+summary{cursor:pointer;font-weight:600;font-size:1.2rem}
+details ul{columns:3 19rem;column-gap:2.5rem;padding:0;list-style:none;margin:1.5rem 0 0}
+details li{break-inside:avoid;margin-bottom:.9rem;line-height:1.4}
+details b{display:block;font-size:1.15rem}
+
+#maps{background:var(--smoke)}
+.shots{display:grid;grid-template-columns:repeat(6,1fr);gap:1.8rem 1rem;margin-top:2.5rem}
+figure{margin:0;grid-column:span 2}
+figure:first-child{grid-column:span 6}figure:nth-child(2),figure:nth-child(3){grid-column:span 3}
+figure img{width:100%;aspect-ratio:16/9;object-fit:cover;background:linear-gradient(var(--s))}
+figure:first-child img{aspect-ratio:2.2}
+figcaption{margin-top:.5rem;font-weight:600}
+
+#download{background:var(--fire);color:#21170f}
+#download .in{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,6vw,5rem)}
+#download .go{background:#21170f;color:var(--bone);font-size:1.7rem;margin-top:1.6rem}
+#download .go:hover{background:#000}
+#download .go[aria-disabled]{background:none;color:inherit;clip-path:none;border:2px dashed;cursor:default}
+#quest{margin-top:1rem}
+#state{margin-top:1rem;font-weight:600}
+#download h3{font-size:1.6rem;margin-bottom:.8rem}
+ol{margin:0 0 2rem;padding-left:1.3rem}ol li{padding-left:.3rem;margin-bottom:.4rem}
+footer{padding:2rem 0 3rem;background:var(--soil);font-size:1rem}
+@media(max-width:800px){
+ .hero{min-height:46rem;height:100svh}
+ .hero h1{font-size:37vw;left:0;right:0;text-align:center}
+ .hero .beast{width:115vw;right:-10vw;bottom:25%}
+ #card,#download .in{grid-template-columns:1fr}
+ #card>img{max-height:24rem}
+ .tabs{grid-template-columns:repeat(4,1fr)}
+ .moves{columns:1}
+ .modes th,.modes td{display:block;width:auto}.modes td{border:0;padding-top:0}.modes th{padding-bottom:.2rem}
+ figure,figure:nth-child(2),figure:nth-child(3){grid-column:span 6}figure:first-child img{aspect-ratio:16/9}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <img class="city" src="images/highstreet0.webp" alt="" width="1600" height="900">
+  <h1>KAIJU<span>KARNAGE</span></h1>
+  <img class="beast" src="images/hero.webp" alt="Butcherhorn, a kaiju with a horned skull for a head, bare muscle and a glowing heart behind its ribs" width="1400" height="1400">
+  <div class="in say">
+    <p>You're the monster. Rip arms off, eat them, and throw a building at whoever's left. In&nbsp;VR.</p>
+    <a class="go" href="#download">Download the game</a>
+  </div>
+</header>
+<main>
+<section id="roster">
+  <div class="in">
+    <h2>Pick your monster</h2>
+    <div id="card" role="tabpanel" aria-live="polite">
+      <img id="pic" src="images/butcherhorn.webp" alt="" width="900" height="900">
+      <div><h3 id="nm"></h3><p class="perk" id="pk"></p><p id="br"></p>
+        <dl class="stats" id="st"></dl></div>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Kaiju"><button role="tab" id="t0" aria-controls="card" aria-selected="false" tabindex="-1"><img src="images/cindermaw.webp" alt="" width="900" height="900" loading="lazy">Cindermaw</button><button role="tab" id="t1" aria-controls="card" aria-selected="false" tabindex="-1"><img src="images/frostback.webp" alt="" width="900" height="900" loading="lazy">Frostback</button><button role="tab" id="t2" aria-controls="card" aria-selected="false" tabindex="-1"><img src="images/voltusk.webp" alt="" width="900" height="900" loading="lazy">Voltusk</button><button role="tab" id="t3" aria-controls="card" aria-selected="false" tabindex="-1"><img src="images/slimegore.webp" alt="" width="900" height="900" loading="lazy">Slimegore</button><button role="tab" id="t4" aria-controls="card" aria-selected="false" tabindex="-1"><img src="images/butcherhorn.webp" alt="" width="900" height="900" loading="lazy">Butcherhorn</button><button role="tab" id="t5" aria-controls="card" aria-selected="false" tabindex="-1"><img src="images/ironshell.webp" alt="" width="900" height="900" loading="lazy">Ironshell</button><button role="tab" id="t6" aria-controls="card" aria-selected="false" tabindex="-1"><img src="images/shriekwing.webp" alt="" width="900" height="900" loading="lazy">Shriekwing</button><button role="tab" id="t7" aria-controls="card" aria-selected="false" tabindex="-1"><img src="images/mossgut.webp" alt="" width="900" height="900" loading="lazy">Mossgut</button></div>
+  </div>
+</section>
+
+<section id="fight">
+  <div class="in">
+    <h2>Fight with your real arms</h2>
+    <p>Kaiju here have no legs. You run on your hands: push the ground down and behind you, and push harder to jump.</p>
+    <dl class="moves">
+      <div><dt>Punch</dt><dd>Squeeze the grip to make a fist, then swing. Faster swings hurt more.</dd></div>
+      <div><dt>Block</dt><dd>Hold both fists up in front of your face.</dd></div>
+      <div><dt>Rip</dt><dd>Grab an arm and keep pulling until it comes off.</dd></div>
+      <div><dt>Eat</dt><dd>Hold the arm to your mouth. It heals you.</dd></div>
+      <div><dt>Steal</dt><dd>Pull your own arm off, then stick theirs on the stump.</dd></div>
+      <div><dt>Breathe</dt><dd>Look at something and burn it, freeze it, melt it or scream at it.</dd></div>
+      <div><dt>Throw</dt><dd>Pick up a kaiju with both hands and put it through a building. Or throw the building.</dd></div>
+      <div><dt>Finish them</dt><dd>Hurt a kaiju badly enough and you can end it with a fatality.</dd></div>
+    </dl>
+    <h2 class="gap">Seven ways to play</h2>
+    <table class="modes">
+      <tr><th scope="row">Versus</th><td>A straight fight against up to three bots.</td></tr>
+      <tr><th scope="row">Disaster</th><td>Survive the island while everyone tries to shove you into the sea.</td></tr>
+      <tr><th scope="row">Survival</th><td>Round after round of kaiju. See how far you get.</td></tr>
+      <tr><th scope="row">Alpha</th><td>One on one with a bigger, tougher, armored kaiju.</td></tr>
+      <tr><th scope="row">Rampage</th><td>Five cities in a row. Collect upgrades and find the eight secret combos.</td></tr>
+      <tr><th scope="row">Daily</th><td>A new challenge every day.</td></tr>
+      <tr><th scope="row">Friends</th><td>Up to four headsets on the same Wi-Fi. No account needed.</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="storm">
+  <div class="in">
+    <h2>One warning is all you get</h2>
+    <p style="margin-top:1rem">There are 30 disasters. Before each one, the game gives you a single clue. Can you tell what's coming?</p>
+    <div class="omen" aria-live="polite"><q id="om"></q><p id="an"></p></div>
+    <button class="go" id="nx">What is it?</button>
+    <details><summary>How to survive all 30</summary><ul><li><b>Earthquake</b> Jump or climb right before each shock. Get off the cracks.</li><li><b>Tornado</b> Run from it. Grab the ground if it pulls you in.</li><li><b>Tsunami</b> Get to high ground. Climb something.</li><li><b>Meteor storm</b> Stay out of the red circles.</li><li><b>Lightning storm</b> It hits whoever is highest. Stay low and keep moving.</li><li><b>Blizzard</b> Hide under a roof or keep moving.</li><li><b>Volcano</b> The sea is turning to lava. Get to high ground.</li><li><b>Acid rain</b> Get under a roof.</li><li><b>Flash flood</b> The water is rising. Climb.</li><li><b>Fire</b> It spreads. Stay away from the flames.</li><li><b>Sandstorm</b> Get behind something or hold on to the ground.</li><li><b>Outbreak</b> Zombies! Don't get bitten. Punch them to pieces.</li><li><b>Sea monster</b> Get off the red lanes before it slams.</li><li><b>Black hole</b> Hold on to the ground when it pulls.</li><li><b>Alien invasion</b> Stay out of the beams. Roofs block them.</li><li><b>The titan</b> Watch for its shadow and don't be under it.</li><li><b>Whirlpool</b> The edges go first. Stay near the middle.</li><li><b>Locust swarm</b> Run, or swat them with fast hands.</li><li><b>Giant hail</b> Get under a roof or dodge the blue circles.</li><li><b>Rockslide</b> Get out of the lanes before the boulders come.</li><li><b>Geysers</b> Stay off the bubbling spots.</li><li><b>Killer plants</b> Keep your distance. A fast punch knocks one out.</li><li><b>Solar flare</b> Stay in the shade. It moves with the sun.</li><li><b>Moonfall</b> Jump over the shock rings.</li><li><b>Crystal spikes</b> Get off the glowing lines.</li><li><b>Shark attack</b> Get out of the water.</li><li><b>Ghost ship</b> Stay out of the green circles.</li><li><b>Dragon</b> Get off the lane before it breathes.</li><li><b>Eclipse</b> Stay in the light. Something lives in the dark.</li><li><b>Space laser</b> Keep running. It cuts through everything.</li></ul></details>
+  </div>
+</section>
+
+<section id="maps">
+  <div class="in">
+    <h2>Nothing is left standing</h2>
+    <p style="margin-top:1rem">Thirteen maps: five cities to flatten, three arenas, and five ruined islands with buildings you can climb and hide inside.</p>
+    <div class="shots">
+      <figure style="--s:#4c4a4a,#a89c8c 45%"><img loading="lazy" src="images/highstreet0.webp" alt="A bombed-out shopping street with holes blown through the buildings" width="1600" height="900"><figcaption>High Street</figcaption></figure>
+      <figure style="--s:#3c3038,#8c5c50 20%,#d08a5c 40%"><img loading="lazy" src="images/funfair0.webp" alt="A ruined funfair with striped tents and a ferris wheel" width="1600" height="900"><figcaption>The Funfair</figcaption></figure>
+      <figure style="--s:#3a4044,#949894 40%"><img loading="lazy" src="images/keep0.webp" alt="A burnt castle courtyard with broken towers" width="1600" height="900"><figcaption>Castle Keep</figcaption></figure>
+      <figure style="--s:#44464a,#b8a07c 40%"><img loading="lazy" src="images/dock0.webp" alt="A dirty dock full of shipping containers and train tracks" width="1600" height="900"><figcaption>Cargo Dock</figcaption></figure>
+      <figure style="--s:#2c2a38,#7c4c4c 20%,#c87450 40%"><img loading="lazy" src="images/lighthouse0.webp" alt="A wrecked seaside village around a lighthouse" width="1600" height="900"><figcaption>Lighthouse Bay</figcaption></figure>
+      <figure style="--s:#3c3038,#8c5c50"><img loading="lazy" src="images/rooftops0.webp" alt="Rooftops high above a city at sunset" width="1600" height="900"><figcaption>The Rooftops</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="download">
+  <div class="in">
+    <div>
+      <h2>Download</h2>
+      <p style="margin-top:1rem">The game is still being made, so expect bugs. It's very bloody. You can turn the gore down or off in the settings.</p>
+      <a class="go" id="win" href="#download">Download for Windows</a>
+      <div id="quest" hidden><a id="apk" href="#download">Download for Quest (APK)</a></div>
+      <p id="state" role="status"></p>
+    </div>
+    <div>
+      <h3>Play on a PC with a headset</h3>
+      <ol><li>Download the zip and extract all of it.</li><li>Connect your headset to your PC with Link.</li><li>Open CoolVRgame.exe. Keep it in its folder, or it won't start.</li></ol>
+      <p>Windows may warn you because the game isn't signed by a company. Only run it if you got it from this page.</p>
+    </div>
+  </div>
+</section>
+</main>
+<footer><div class="in"><p>Made by Oscar with Unity. The pictures are preview renders of the game's own models, not headset screenshots.</p></div></footer>
+<script>
+const K=[{"name": "Cindermaw", "perk": "Hits set enemies on fire", "breath": "Lava Breath", "health": 150.0, "power": 16.0, "speed": 1.0, "armor": 0.1, "tear": 1.0, "body": "#5A2A22", "accent": "#FF7A1A"}, {"name": "Frostback", "perk": "Hits chill, then freeze solid", "breath": "Blizzard", "health": 190.0, "power": 14.0, "speed": 0.85, "armor": 0.2, "tear": 0.9, "body": "#4C7FA8", "accent": "#D8F4FF"}, {"name": "Voltusk", "perk": "Hits can stun", "breath": "Thunder Beam", "health": 120.0, "power": 14.0, "speed": 1.25, "armor": 0.0, "tear": 0.9, "body": "#3A3558", "accent": "#FFE93B"}, {"name": "Slimegore", "perk": "Hits poison enemies", "breath": "Acid Spew", "health": 145.0, "power": 12.0, "speed": 1.05, "armor": 0.05, "tear": 1.0, "body": "#4F7A2E", "accent": "#B7FF3C"}, {"name": "Butcherhorn", "perk": "Heals from damage dealt. Tears limbs fast", "breath": "Blood Geyser", "health": 140.0, "power": 18.0, "speed": 1.0, "armor": 0.0, "tear": 1.8, "body": "#7A1F2B", "accent": "#F0E2C8"}, {"name": "Ironshell", "perk": "Attackers get hurt back", "breath": "Steam Cannon", "health": 210.0, "power": 15.0, "speed": 0.8, "armor": 0.35, "tear": 0.9, "body": "#5C6068", "accent": "#C98A3C"}, {"name": "Shriekwing", "perk": "Hits harder when hurt. Spread arms to glide", "breath": "Sonic Scream", "health": 105.0, "power": 15.0, "speed": 1.45, "armor": 0.0, "tear": 0.8, "body": "#8A4A9E", "accent": "#FF9BE2"}, {"name": "Mossgut", "perk": "Heals over time and regrows limbs", "breath": "Spore Storm", "health": 165.0, "power": 13.0, "speed": 0.95, "armor": 0.1, "tear": 1.1, "body": "#6B5A3A", "accent": "#4FBF5A"}],D=[["Earthquake", "Jump or climb right before each shock. Get off the cracks", "The ground is trembling", "The island is breaking apart"], ["Tornado", "Run from it. Grab the ground if it pulls you in", "The wind is picking up", "There's a second one"], ["Tsunami", "Get to high ground. Climb something", "The sea has gone quiet", "The biggest wave of all. Higher!"], ["Meteor storm", "Stay out of the red circles", "Something is glowing up there", "The big one. Get far away"], ["Lightning storm", "It hits whoever is highest. Stay low and keep moving", "Dark clouds are rolling in", "Run between the strikes"], ["Blizzard", "Hide under a roof or keep moving", "It's getting cold", "Deep freeze. Get under a roof now"], ["Volcano", "The sea is turning to lava. Get to high ground", "The ground is trembling", "It's blowing its top"], ["Acid rain", "Get under a roof", "Dark clouds are rolling in", "It's pouring. Don't go out there"], ["Flash flood", "The water is rising. Climb", "The sea looks restless", "One last surge. Higher!"], ["Fire", "It spreads. Stay away from the flames", "You can smell smoke", "Fire tornado"], ["Sandstorm", "Get behind something or hold on to the ground", "The wind is picking up", "Hold on tight"], ["Outbreak", "Zombies! Don't get bitten. Punch them to pieces", "Something is digging", "They're all running now"], ["Sea monster", "Get off the red lanes before it slams", "Something is moving in the water", "Every arm at once"], ["Black hole", "Hold on to the ground when it pulls", "Everything feels lighter", "Don't let go"], ["Alien invasion", "Stay out of the beams. Roofs block them", "There are lights in the sky", "They called for backup"], ["The titan", "Watch for its shadow and don't be under it", "Something enormous is walking this way", "It's really angry now"], ["Whirlpool", "The edges go first. Stay near the middle", "The water is starting to turn", "The whole shore is going"], ["Locust swarm", "Run, or swat them with fast hands", "You can hear buzzing", "They're all coming at once"], ["Giant hail", "Get under a roof or dodge the blue circles", "It's getting cold", "The biggest hailstone in the world"], ["Rockslide", "Get out of the lanes before the boulders come", "The ground is trembling", "A whole row of them. Find the gap"], ["Geysers", "Stay off the bubbling spots", "The ground is getting warm", "They're all blowing at once"], ["Killer plants", "Keep your distance. A fast punch knocks one out", "Something is growing down there", "They're starving"], ["Solar flare", "Stay in the shade. It moves with the sun", "It's getting very hot", "The sun is about to burst. Hide"], ["Moonfall", "Jump over the shock rings", "Everything feels lighter", "It's coming down. Jump three times"], ["Crystal spikes", "Get off the glowing lines", "The ground is humming", "Spikes in every direction"], ["Shark attack", "Get out of the water", "Something is moving in the water", "The mother is here"], ["Ghost ship", "Stay out of the green circles", "There's a bell ringing in the fog", "Fire everything"], ["Dragon", "Get off the lane before it breathes", "You can hear wings", "It's coming back faster"], ["Eclipse", "Stay in the light. Something lives in the dark", "It's getting darker", "Only one light left"], ["Space laser", "Keep running. It cuts through everything", "There's a red dot in the sky", "Four at once. Find the gap"]],$=i=>document.getElementById(i);
+const tabs=[...document.querySelectorAll('[role=tab]')],top_={health:210,power:18,speed:1.45,armor:.35,tear:1.8},names={health:'Health',power:'Power',speed:'Speed',armor:'Armor',tear:'Tearing'};
+function pick(i,focus){const k=K[i];
+  tabs.forEach((t,n)=>{t.setAttribute('aria-selected',n===i);t.tabIndex=n===i?0:-1});if(focus)tabs[i].focus();
+  $('roster').style.setProperty('--b',k.body);$('roster').style.setProperty('--a',k.accent);
+  $('pic').src='images/'+k.name.toLowerCase()+'.webp';$('pic').alt=k.name;$('card').setAttribute('aria-labelledby','t'+i);
+  $('nm').textContent=k.name;$('pk').textContent=k.perk+'.';$('br').textContent='Breath attack: '+k.breath+'.';
+  $('st').innerHTML=Object.keys(names).map(s=>`<dt>${names[s]}</dt><dd style="--v:${Math.round(k[s]/top_[s]*10)*10}%" role="img" aria-label="${Math.round(k[s]/top_[s]*10)} out of 10"></dd>`).join('')}
+tabs.forEach((t,i)=>{t.onclick=()=>pick(i);t.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();pick((i+d+8)%8,true)}}});pick(4);
+
+let now=6,shown=false;
+function omen(){$('om').textContent='“'+D[now][2]+'.”';$('an').textContent='';$('nx').textContent='What is it?';shown=false}
+$('nx').onclick=()=>{if(shown){let n;do n=Math.floor(Math.random()*D.length);while(D[n][2]===D[now][2]);now=n;omen();return}
+  const s=document.createElement('strong');s.textContent=D[now][0];$('an').replaceChildren(s,D[now][1]+'.');
+  $('nx').textContent='Next warning';shown=true};omen();
+
+// The download button finds the newest release of this repository by itself.
+// Only fill this in if the page isn't on github.io, like 'name/repository'.
+const REPO='';
+(async()=>{
+  const win=$('win'),off=w=>{win.setAttribute('aria-disabled','true');win.removeAttribute('href');win.textContent='Coming soon';$('state').textContent=w};
+  const own=location.hostname.match(/^([^.]+)\.github\.io$/),repo=REPO||(own?own[1]+'/'+(location.pathname.split('/')[1]||location.hostname):'');
+  if(!repo)return off("The download isn't up yet.");
+  const page='https://github.com/'+repo+'/releases';
+  try{
+    const r=await fetch('https://api.github.com/repos/'+repo+'/releases?per_page=10');if(!r.ok)throw 0;
+    const all=(await r.json()).flatMap(x=>x.assets.map(a=>({...a,tag:x.tag_name}))),zip=all.find(a=>/\.zip$/i.test(a.name)),apk=all.find(a=>/\.apk$/i.test(a.name)),mb=a=>Math.max(1,Math.round(a.size/1048576))+' MB';
+    if(apk){$('apk').href=apk.browser_download_url;$('apk').textContent='Download for Quest (APK, '+mb(apk)+')';$('quest').hidden=false}
+    if(zip){win.href=zip.browser_download_url;$('state').textContent='Version '+zip.tag.replace(/^v/i,'')+', '+mb(zip)}
+    else off(apk?'The Windows version is coming soon.':"The download isn't up yet. Check back soon.");
+  }catch(e){win.href=page;$('state').textContent='This opens the download list on GitHub.'}
+})();
+</script>
+</body>
+</html>
