@@ -43,6 +43,7 @@ The game is built for Meta Quest 3S.
 | **Steal** | Pull your own arm off and stick theirs on |
 | **Breath** | Look at it and hold the right trigger |
 | **Rage** | Fight to fill it, then pull the left trigger |
+| **Weapons** | Grab one with the grip. Swing to cut or smash, push the point in to stab |
 | **Throw** | Lift a kaiju with both hands and throw it into a building |
 
 ## Modes
@@ -52,12 +53,21 @@ The game is built for Meta Quest 3S.
 - **Survival:** round after round of kaiju
 - **Alpha:** one on one with a bigger, armored kaiju
 - **Rampage:** five cities in a row, with upgrades and eight secret combos
-- **Daily:** a new challenge every day
-- **Friends:** up to four headsets on the same Wi-Fi
+- **Battle Royale:** a giant world, 13 weapons to find, and a storm that closes in until one monster is left
+- **Online:** play with friends or strangers anywhere (new, so expect some bugs)
+  - **Fight each other:** up to 4 players
+  - **Team vs monsters:** up to 4 players. The more of you there are, the harder it gets
+  - **Disasters:** up to 20 players on the same island
+
+## Playing online
+
+Pick **ONLINE** in the menu. **Quick match** finds you players. **Make a room** gives you a code to send to your friends, and they pick **Enter a code**. You can also play on the same Wi-Fi without internet.
+
+There's voice chat, and you can mute or block anyone. With strangers it's off until you turn it on. Everybody needs the same version of the game.
 
 ## Maps
 
-Five cities, three arenas and five ruined islands.
+Five cities, three arenas, five ruined islands and the giant Battle Royale world.
 
 ![High Street](images/map.jpg)
 
